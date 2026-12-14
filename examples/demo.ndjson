@@ -1,0 +1,12 @@
+{"v":1,"event_id":"demo-01","task_id":"patch-plan","type":"created","actor":"Coordinator","title":"Review a sample RPG balance patch","assignee":"Planner"}
+{"v":1,"event_id":"demo-02","task_id":"patch-plan","type":"started","actor":"Planner"}
+{"v":1,"event_id":"demo-03","task_id":"patch-plan","type":"handed_off","actor":"Planner","assignee":"Reviewer","note":"Check whether early-level rewards scale too quickly."}
+{"v":1,"event_id":"demo-04","task_id":"patch-plan","type":"started","actor":"Reviewer"}
+{"v":1,"event_id":"demo-05","task_id":"patch-plan","type":"completed","actor":"Reviewer","note":"Compare three starter builds before changing EXP curves."}
+{"v":1,"event_id":"demo-06","task_id":"save-check","type":"created","actor":"Coordinator","title":"Verify the sample save export","assignee":"Tester"}
+{"v":1,"event_id":"demo-07","task_id":"save-check","type":"started","actor":"Tester"}
+{"v":1,"event_id":"demo-08","task_id":"save-check","type":"blocked","actor":"Tester","note":"Need a synthetic sample with two completed fixtures."}
+{"v":1,"event_id":"demo-09","task_id":"docs","type":"created","actor":"Coordinator","title":"Write the quick-start guide","assignee":"Writer"}
+{"v":1,"event_id":"demo-10","task_id":"docs","type":"started","actor":"Writer"}
+{"v":1,"event_id":"demo-11","task_id":"demo-review","type":"created","actor":"Coordinator","title":"Review dashboard labels","assignee":"Editor"}
+

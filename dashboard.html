@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RelayLog</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101820;color:#f2f5f4;font:16px system-ui,sans-serif}main{max-width:920px;margin:auto;padding:56px 22px}h1{font-size:clamp(44px,10vw,76px);letter-spacing:-.07em;margin:0}p{color:#b5c2c7}header{border-bottom:1px solid #40505a;padding-bottom:22px;margin-bottom:28px}.eyebrow{font:12px ui-monospace,monospace;letter-spacing:.15em;color:#8ef0cc}.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:20px 0}select,button{font:inherit;color:inherit;background:#1a2630;border:1px solid #536771;padding:8px 12px;border-radius:8px}button{cursor:pointer}article{padding:16px;border:1px solid #40505a;border-radius:12px;margin-bottom:12px;background:#18232c}article h2{font-size:20px;margin:7px 0 4px;overflow-wrap:anywhere}.state{color:#8ef0cc;text-transform:uppercase;font:12px ui-monospace,monospace;letter-spacing:.08em}.meta{margin:0 0 12px}summary{cursor:pointer}li{margin:10px 0;color:#d1dbe0;overflow-wrap:anywhere;white-space:pre-wrap}a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #8ef0cc;outline-offset:4px}
+</style>
+<main><header><div class="eyebrow">LOCAL WORK JOURNAL</div><h1>RelayLog</h1><p>See who owns each task, what changed, and where work stopped.</p></header>
+<div class="controls"><label for="filter">Status</label><select id="filter"><option value="">All tasks</option><option value="queued">Queued</option><option value="running">Running</option><option value="blocked">Blocked</option><option value="done">Done</option><option value="failed">Failed</option></select><button id="reload">Refresh</button></div>
+<p id="status" aria-live="polite"></p><section id="board" aria-label="Tasks"></section></main>
+<script>
+const byId = id => document.getElementById(id);
+const el = (tag, value, cls) => {const n=document.createElement(tag);n.textContent=value;if(cls)n.className=cls;return n};
+let tasks=[], busy=false, loaded=false;
+function render(){
+  if(!loaded) return;
+  const filter=byId("filter").value;
+  const visible=tasks.filter(t=>!filter||t.state===filter);
+  byId("status").textContent=visible.length ? visible.length+" / "+tasks.length+" tasks" : tasks.length ? "No tasks match this filter." : "No tasks yet. Import the demo or append an event.";
+  const cards=visible.map(t=>{
+    const card=el("article",""), details=el("details",""), list=el("ol","");
+    for(const e of t.events){
+      const when=new Date(e.received_at).toLocaleString();
+      list.append(el("li",when+" · "+e.actor+" · "+e.type+(e.assignee?" → "+e.assignee:"")+(e.note?"\n"+e.note:"")));
+    }
+    details.append(el("summary","Event history ("+t.events.length+")"),list);
+    card.append(el("div",t.state,"state"),el("h2",t.title),el("p","Assigned to "+t.assignee,"meta"),details);
+    return card;
+  });
+  byId("board").replaceChildren(...cards);
+}
+async function refresh(){
+  if(busy)return;
+  busy=true;byId("reload").disabled=true;
+  try{
+    const res=await fetch("/api/tasks");
+    if(!res.ok)throw new Error("request failed");
+    tasks=await res.json();loaded=true;render();
+  }catch{byId("status").textContent="Could not load current tasks. Check that RelayLog is running and retry.";}
+  finally{busy=false;byId("reload").disabled=false;}
+}
+byId("filter").addEventListener("change",render);byId("reload").addEventListener("click",refresh);refresh();
+</script>
+</html>
+
